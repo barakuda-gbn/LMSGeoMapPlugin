@@ -1,6 +1,8 @@
-# Geo Mapa 1.7.0
+# LMSGeoMapPlugin — Geo Mapa 1.0.0
 
-Aktualizacja wymaga podmiany plików w katalogu LMSGeoMapPlugin i przeładowania strony. Dotychczasowe grupy komputerów pozostają bez zmian.
+Geo Mapa to wtyczka do LMS dostępna w menu **Osprzęt sieciowy → Geo Mapa**. Pokazuje węzły, urządzenia, komputery klientów i połączenia na interaktywnej mapie. Pozwala edytować trasy, wyznaczać współrzędne GPS i tworzyć grupy klientów z zaznaczonego obszaru. Integracja z LMSGponDasanPlugin dodaje widok GPON z pomiarami sygnału ONT.
+
+**Wydanie `v1.0.0`** · [Instalacja](#instalacja) · [Edycja infrastruktury](#edycja-infrastruktury) · [Komputery i GPON](#komputery-i-gpon)
 
 ## Tworzenie grupy klientów z mapy
 
@@ -11,6 +13,8 @@ Aktualizacja wymaga podmiany plików w katalogu LMSGeoMapPlugin i przeładowania
 5. Grupę możesz wykorzystać później do powiadomień w LMS. Mapa nie wysyła wiadomości. Późniejsze zmiany GPS nie zmieniają składu grupy.
 
 Wymagany jest dostęp do Geo Mapy, listy i karty komputerów oraz karty klienta i tworzenia grup klientów z przypisaniami (customerinfo, customergroupadd i customergroup). Przycisk działa w widoku sieci i GPON, w MapLibre i w trybie 2D. Serwer sprawdza uprawnienia, wykluczenia grup klientów oraz zgodność właściciela i GPS. W razie konfliktu anuluj zaznaczenie i odśwież mapę. Przy włączonym dzienniku LMS utworzenie grupy i przypisania są rejestrowane.
+
+## Punkty i połączenia na mapie
 
 Liczba w turkusowym kole oznacza liczbę punktów w grupie po zastosowaniu filtrów. Komputer i ONT o tym samym GPS liczą się osobno, gdy obie warstwy są włączone.
 
@@ -74,7 +78,21 @@ Jeśli import lub inicjalizacja MapLibre zakończy się błędem, plugin pokaże
 
 ## Instalacja
 
-1. Rozpakuj katalog LMSGeoMapPlugin w katalogu plugins LMS. Plik główny powinien znajdować się pod ścieżką plugins/LMSGeoMapPlugin/LMSGeoMapPlugin.php.
+Rozpakuj wtyczkę do `plugins/LMSGeoMapPlugin`. Jeśli pobierasz źródła z GitHuba, usuń z nazwy katalogu końcówkę z numerem wersji lub nazwą gałęzi. Sprawdź, czy plik główny znajduje się pod ścieżką `plugins/LMSGeoMapPlugin/LMSGeoMapPlugin.php`.
+
+### MapLibre GL JS
+
+Pełna paczka wtyczki zawiera bibliotekę w `vendor/package`. Jeśli instalujesz źródła z GitHuba, Git pomija katalog `vendor`. Uzupełnij go, wykonując poniższe polecenia w katalogu wtyczki na komputerze z npm i tar.
+
+```sh
+mkdir -p vendor
+npm pack maplibre-gl@6.22.0 --ignore-scripts
+tar -xzf maplibre-gl-6.22.0.tgz -C vendor package/LICENSE.txt package/dist/maplibre-gl.css package/dist/maplibre-gl.mjs package/dist/maplibre-gl-worker.mjs
+```
+
+### Włączenie w LMS
+
+1. Skopiuj kompletny katalog wtyczki na serwer LMS, jeśli przygotowujesz go lokalnie.
 2. Na serwerze w katalogu głównym LMS (obok composer.json i index.php) wykonaj `composer dump-autoload --no-scripts --no-plugins`. LMS wykrywa wtyczki przez mapę klas Composera. Sprawdź wynik poleceniem `php -r 'require "vendor/autoload.php"; var_dump(class_exists("LMSGeoMapPlugin"));'` w powłoce Linux. Oczekiwany wynik to `bool(true)`. Odśwież listę wtyczek i włącz Geo Mapę. Nie wymaga migracji bazy.
 3. Przyznaj uprawnienie „Geo Mapa – podgląd infrastruktury i adresów IP” tylko osobom uprawnionym do podglądu całej infrastruktury. Obejmuje ono także dane bez GPS. Dostęp do kart urządzeń i węzłów zależy od osobnych uprawnień LMS.
 4. Odśwież sesję LMS. Otwórz Osprzęt sieciowy → Geo Mapa lub ?m=geomap.

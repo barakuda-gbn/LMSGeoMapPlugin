@@ -126,4 +126,5 @@ if (!$SESSION->get('geomap_gps_key')) {
     $SESSION->save('geomap_gps_key', bin2hex(random_bytes(32)));
 }
 $layout['pagetitle'] = 'Geo Mapa';
-$SMARTY->display('geomap.html', null, 'geomap-170');
+$SMARTY->assign('geoMapVersion', LMSGeoMapPlugin::PLUGIN_SOFTWARE_VERSION);
+$SMARTY->display('geomap.html', null, 'geomap-' . LMSGeoMapPlugin::PLUGIN_SOFTWARE_VERSION);

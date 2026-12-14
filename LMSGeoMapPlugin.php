@@ -5,7 +5,7 @@ class LMSGeoMapPlugin extends LMSPlugin
     const PLUGIN_DIRECTORY_NAME = 'LMSGeoMapPlugin';
     const PLUGIN_NAME = 'Geo Mapa';
     const PLUGIN_DESCRIPTION = 'Interaktywna mapa urządzeń, węzłów i połączeń LMS';
-    const PLUGIN_SOFTWARE_VERSION = '1.7.0';
+    const PLUGIN_SOFTWARE_VERSION = '1.0.0';
 
     public function registerHandlers()
     {

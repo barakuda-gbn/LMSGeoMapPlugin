@@ -1,8 +1,8 @@
 {extends file="layout.html"}
 {block name=title}LMS · Geo Mapa{/block}
 {block name=module_content}
-<link rel="stylesheet" href="?m=geomap&amp;asset=base">
-<link rel="stylesheet" href="?m=geomap&amp;asset=style&amp;v=170">
+<link rel="stylesheet" href="?m=geomap&amp;asset=base&amp;v={$geoMapVersion}">
+<link rel="stylesheet" href="?m=geomap&amp;asset=style&amp;v={$geoMapVersion}">
 <section id="geo" aria-label="Geo Mapa">
     <header>
         <strong>Geo Mapa</strong>
@@ -157,5 +157,5 @@
         <div id="geo-rows"></div>
     </dialog>
 </section>
-<script type="module" src="?m=geomap&amp;asset=app&amp;v=170"></script>
+<script type="module" src="?m=geomap&amp;asset=app&amp;v={$geoMapVersion}"></script>
 {/block}

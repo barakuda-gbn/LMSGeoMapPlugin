@@ -25,7 +25,11 @@ function updateAges() {
     const detail = ui('ont-age');
     if (detail) detail.textContent = readingAge(Number(detail.dataset.stamp));
 }
-const asset = key => new URL('?m=geomap&asset=' + key + '&v=120', import.meta.url).href;
+const asset = key => {
+    const url = new URL(import.meta.url);
+    url.searchParams.set('asset', key);
+    return url.href;
+};
 const orthoUrl = 'https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution'
     + '?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=Raster&STYLES=&SRS=EPSG:3857'
     + '&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg&BBOX=';
