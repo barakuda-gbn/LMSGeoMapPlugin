@@ -1,0 +1,161 @@
+{extends file="layout.html"}
+{block name=title}LMS · Geo Mapa{/block}
+{block name=module_content}
+<link rel="stylesheet" href="?m=geomap&amp;asset=base">
+<link rel="stylesheet" href="?m=geomap&amp;asset=style&amp;v=170">
+<section id="geo" aria-label="Geo Mapa">
+    <header>
+        <strong>Geo Mapa</strong>
+        <button id="geo-mode" hidden aria-pressed="false">GPON</button>
+        <button id="geo-layers" aria-expanded="true" aria-controls="geo-panel">Warstwy</button>
+        <input id="geo-query" type="search" autocomplete="off" placeholder="Nazwa, adres lub IP…" aria-label="Szukaj w całej sieci">
+        <button id="geo-fit">Cała sieć</button>
+        <button id="geo-measure" aria-pressed="false" disabled>Pomiar</button>
+        <button id="geo-group" hidden title="Zaznacz komputery wielokątem, aby wybrać ich właścicieli">⬡ Utwórz grupę klientów</button>
+        <button id="geo-reload">Odśwież</button>
+        <button id="geo-full" aria-label="Pełny ekran" title="Pełny ekran">⛶</button>
+    </header>
+    <div id="geo-diagnostic" role="status" hidden></div>
+    <div id="geo-ruler" hidden>
+        <output id="geo-length" aria-live="polite"></output>
+        <button id="geo-undo">Cofnij</button>
+        <button id="geo-clear">Wyczyść</button>
+        <button id="geo-stop">Zakończ</button>
+    </div>
+    <div id="geo-picker" hidden>
+        <div><strong id="geo-pc-name"></strong>
+            <div id="geo-old"></div>
+            <div id="geo-new" role="status"></div>
+        </div>
+        <div id="geo-route" hidden>
+            <button id="geo-remove">Usuń punkt</button>
+            <button id="geo-back">Cofnij</button>
+        </div>
+        <button id="geo-save" disabled>Zapisz GPS</button>
+        <button id="geo-cancel">Anuluj</button>
+    </div>
+    <div id="geo-selection" hidden>
+        <span id="geo-selection-count" role="status"></span>
+        <button id="geo-area-undo">Cofnij punkt</button>
+        <button id="geo-area-clear">Wyczyść</button>
+        <button id="geo-review">Sprawdź listę klientów</button>
+        <button id="geo-area-stop">Anuluj</button>
+    </div>
+    <div id="geo-stage">
+        <div id="geo-map"></div>
+        <svg id="geo-area" hidden aria-label="Obszar wyboru komputerów">
+            <polygon fill="#009d8a" fill-opacity=".16" stroke="#006a63" stroke-width="3" stroke-linejoin="round"/>
+            <path fill="none" stroke="#00eabb" stroke-width="3"/>
+            <g stroke="white" stroke-width="2" fill="#006a63"></g>
+            <circle id="geo-area-start" r="9" stroke="#fff" stroke-width="3" fill="#006a63"/>
+        </svg>
+        <svg id="geo-highlight" hidden aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden"
+                fill="none" stroke-linejoin="round" stroke-linecap="round">
+            <polyline stroke="#172c43" stroke-opacity=".72" stroke-width="13"/>
+            <polyline stroke="#ffe54c" stroke-width="10"/>
+            <polyline stroke-width="4" stroke-linecap="butt"/>
+        </svg>
+        <svg id="geo-trace" hidden aria-label="Edytowana trasa">
+            <polyline stroke="white" stroke-width="8" fill="none" stroke-linejoin="round"/>
+            <polyline stroke="#cc2058" stroke-width="4" fill="none" stroke-linejoin="round"/>
+            <g id="geo-segments"></g>
+            <g id="geo-handles"></g>
+        </svg>
+        <aside id="geo-panel">
+            <label><input id="geo-cluster" type="checkbox" checked disabled> Grupuj punkty przy oddalaniu</label>
+            <label>Podkład
+                <select id="geo-base" disabled>
+                    <option value="osm">OpenStreetMap</option>
+                    <option value="ortho">Ortofotomapa GUGiK</option>
+                </select>
+            </label>
+            <label id="geo-computers" hidden><input type="checkbox" id="geo-pc"> Komputery klientów <b id="geo-pc-count"></b></label>
+            <label id="geo-access-layer" hidden><input type="checkbox" id="geo-access" checked> Przyłącza klientów <b id="geo-access-count"></b></label>
+            <div id="geo-network">
+                <button id="geo-add" hidden>+ Dodaj urządzenie</button>
+                <button id="geo-links" hidden>Połączenia</button>
+                <button id="geo-history" hidden>Historia zmian ↗</button>
+            <h3>Infrastruktura</h3>
+            <label><input type="checkbox" value="node" checked><i style="background:#235bb3"></i> Węzły <b></b></label>
+            <label><input type="checkbox" value="device" checked> Urządzenia <b></b></label>
+            <h3>Status urządzeń</h3>
+            <label><input type="checkbox" value="online" checked><i style="background:#008662"></i> Online <b></b></label>
+            <label><input type="checkbox" value="offline" checked><i style="background:#cf3348"></i> Offline <b></b></label>
+            <label><input type="checkbox" value="unknown" checked><i style="background:#738198"></i> Brak danych <b></b></label>
+            <h3>Połączenia</h3>
+            <label><input type="checkbox" value="2" checked><em style="color:#813acb"></em> Światłowód</label>
+            <label><input type="checkbox" value="0" checked><em style="color:#2563bc"></em> Przewodowe</label>
+            <label><input type="checkbox" value="1" checked><em style="color:#c25b09;border-style:dashed none none"></em> Radiowe</label>
+            <small>Cienkie linie pokazują przyłącza komputerów w linii prostej. Statusy dotyczą całej sieci.</small>
+            </div>
+            <div id="geo-gpon" hidden>
+                <button id="geo-report" hidden>Klienci · 2+ ONT i 2+ komputery</button>
+                <h3>GPON · ONT RX</h3>
+                <select id="geo-olt" aria-label="OLT"></select>
+                <select id="geo-port" aria-label="Port PON"></select>
+                <select id="geo-activity" aria-label="Aktywność">
+                    <option value="">Wszystkie statusy</option><option value="active">Aktywne</option>
+                    <option value="inactive">Nieaktywne</option><option value="unknown">Brak statusu</option>
+                </select>
+                <select id="geo-reason" aria-label="Przyczyna nieaktywności"></select>
+                <select id="geo-rx" aria-label="Sygnał ONT RX">
+                    <option value="">Każdy sygnał</option><option value="poor">Słaby</option>
+                    <option value="warning">Średni</option><option value="good">Dobry</option>
+                    <option value="unknown">Brak danych RX</option>
+                </select>
+                <label><input id="geo-show-olt" type="checkbox" checked> Pokaż OLT</label>
+                <label><input id="geo-show-ont" type="checkbox" checked> Pokaż ONT</label>
+                <div id="geo-summary"></div>
+                <button id="geo-list">Lista ONT</button>
+                <button id="geo-csv">↓ CSV z obszaru mapy</button>
+                <a href="?m=gpondasanmonitor">GPON Monitor ↗</a>
+            </div>
+            <button id="geo-missing">Bez GPS</button>
+            <h3>Eksport warstw</h3>
+            <small>Wszystkie punkty i linie z włączonych warstw po filtrach, także poza kadrem.</small>
+            <button id="geo-json" disabled>GeoJSON</button>
+            <button id="geo-kml" disabled>KML</button>
+        </aside>
+        <aside id="geo-info" hidden>
+            <button id="geo-close" aria-label="Zamknij panel">×</button>
+            <div id="geo-content"></div>
+        </aside>
+    </div>
+    <footer><strong id="geo-age" hidden></strong>
+        <span id="geo-message" role="status">Ładowanie mapy…</span>
+        <label><input type="checkbox" id="geo-auto" checked> Statusy co 60 s</label>
+    </footer>
+    <dialog id="geo-group-dialog" aria-labelledby="geo-group-title">
+        <form id="geo-group-form">
+            <strong id="geo-group-title">Nowa grupa klientów</strong>
+            <label>Nazwa grupy<input id="geo-group-name" required maxlength="255" placeholder="np. Brzeziny_Polnoc"></label>
+            <small>Litery, cyfry, kropki, myślniki i podkreślenia. Bez spacji.</small>
+            <label>Opis (opcjonalnie)<input id="geo-group-description" maxlength="2000"></label>
+            <div class="geo-selection-actions">
+                <label><input id="geo-group-all" type="checkbox"> Wszystkie</label>
+                <b id="geo-group-count"></b>
+            </div>
+            <div id="geo-group-members"></div>
+            <p id="geo-group-error" role="alert"></p>
+            <div class="geo-selection-actions">
+                <button id="geo-group-return" type="button">Wróć do mapy</button>
+                <button id="geo-group-submit" type="button">Utwórz grupę i dodaj klientów</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog id="geo-assignments" aria-labelledby="geo-report-title">
+        <header>
+            <strong id="geo-report-title">Klienci z wieloma ONT i komputerami</strong>
+            <button id="geo-dismiss">Zamknij</button>
+        </header>
+        <div class="geo-filters">
+            <input id="geo-find" type="search" aria-label="Szukaj w raporcie" placeholder="Klient, ID, SN, adres, IP…">
+            <label><input id="geo-unassigned" type="checkbox"> Tylko ONT bez Hostów</label>
+            <button id="geo-update">Odśwież raport</button>
+        </div>
+        <p id="geo-count" role="status"></p>
+        <div id="geo-rows"></div>
+    </dialog>
+</section>
+<script type="module" src="?m=geomap&amp;asset=app&amp;v=170"></script>
+{/block}

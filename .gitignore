@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+config.ini
+config.local.php
+*.log
+*.sql
+*.pcap
+*.key
+*.pem
+__pycache__/
+.venv/
+vendor/
+node_modules/

@@ -1,0 +1,92 @@
+# Geo Mapa 1.7.0
+
+Aktualizacja wymaga podmiany plików w katalogu LMSGeoMapPlugin i przeładowania strony. Dotychczasowe grupy komputerów pozostają bez zmian.
+
+## Tworzenie grupy klientów z mapy
+
+1. Wybierz „Utwórz grupę klientów”. Geo Mapa włączy warstwę komputerów. Klikaj kolejne wierzchołki wielokąta.
+2. Kliknij pierwszy punkt lub „Sprawdź listę klientów”. Wystarczy jeden widoczny po filtrach komputer klienta z GPS wewnątrz lub na granicy obszaru. Lista pomija usuniętych i niedostępnych klientów.
+3. Każdy klient występuje raz według ID. Obok widzisz jego zaznaczone komputery. Odznaczenie pozycji wyklucza całego klienta.
+4. Podaj unikalną nazwę i opcjonalny opis. Kliknij „Utwórz grupę i dodaj klientów”. Mapa sprawdzi nazwę i skład po zapisie. W razie braku potwierdzenia sprawdź Klienci → Grupy przed ponowną próbą.
+5. Grupę możesz wykorzystać później do powiadomień w LMS. Mapa nie wysyła wiadomości. Późniejsze zmiany GPS nie zmieniają składu grupy.
+
+Wymagany jest dostęp do Geo Mapy, listy i karty komputerów oraz karty klienta i tworzenia grup klientów z przypisaniami (customerinfo, customergroupadd i customergroup). Przycisk działa w widoku sieci i GPON, w MapLibre i w trybie 2D. Serwer sprawdza uprawnienia, wykluczenia grup klientów oraz zgodność właściciela i GPS. W razie konfliktu anuluj zaznaczenie i odśwież mapę. Przy włączonym dzienniku LMS utworzenie grupy i przypisania są rejestrowane.
+
+Liczba w turkusowym kole oznacza liczbę punktów w grupie po zastosowaniu filtrów. Komputer i ONT o tym samym GPS liczą się osobno, gdy obie warstwy są włączone.
+
+Kliknięcie linii lub wybór z listy „Połączenia” podświetla całą trasę żółtym obramowaniem. Środek zachowuje kolor medium i przerywany wzór dla radia. Kliknij tło mapy albo zamknij szczegóły, aby usunąć zaznaczenie.
+
+## Przyłącza klientów
+
+W widoku sieci włącz „Komputery klientów”. Opcja „Przyłącza klientów” domyślnie pokazuje cienkie linie od komputerów do urządzeń przypisanych w LMS przez pole netdev. Jeśli urządzenie dziedziczy GPS węzła, linia dochodzi do tego węzła. Wybór warstwy jest zapamiętywany. Obowiązują filtry rodzaju połączenia i statusu komputera.
+
+Fiolet oznacza światłowód, niebieski kabel przewodowy, a pomarańczowa linia przerywana łącze radiowe. Kliknij linię, aby sprawdzić końce, odległość w linii prostej oraz przepustowość. Przyłącza są poglądowe i nie korzystają z edytora tras między urządzeniami. Brak przypisanego urządzenia, brak GPS jednego z końców albo identyczne współrzędne wykluczają rysowanie linii. W GeoJSON i KML przyłącza mają atrybut kind równy access.
+
+W GPON stopka pokazuje wiek i datę odczytu zbiorczego. Szczegóły ONT pokazują wiek pomiaru danej końcówki. Liczniki działają lokalnie nawet przy wyłączonej opcji „Statusy co 60 s”. Pobranie tych samych danych z pamięci nie zeruje ich wieku.
+
+## Edycja infrastruktury
+
+W widoku sieci wybierz urządzenie lub węzeł na mapie, z wyszukiwarki albo z listy „Bez GPS”. Wybierz „Wyznacz GPS”, kliknij lokalizację i zatwierdź. Pozycja urządzenia dziedziczącego GPS jest edytowana przez kartę węzła. Sprawdź liczbę przypisanych urządzeń przed zapisem. Uzupełnienie brakujących GPS węzła również może zmienić ich pozycję na mapie. Własne współrzędne przypisanych urządzeń pozostają w bazie.
+
+„+ Dodaj urządzenie” pozwala wskazać punkt i otworzyć standardowy formularz LMS w nowej karcie. Sprawdź wypełnienie pól GPS, uzupełnij dane i zapisz formularz. Wróć do mapy i odśwież dane.
+
+Wybierz istniejącą linię lub otwórz „Połączenia” i wyszukaj urządzenie lub ID łącza. Oba końce muszą mieć GPS. „Narysuj trasę” lub „Edytuj trasę” włącza edycję na mapie.
+
+- Kliknij czerwony odcinek, żeby wstawić punkt. Możesz też przeciągnąć odcinek, aby od razu utworzyć załamanie.
+- Przeciągnij biały punkt lewym przyciskiem myszy. Wybrany punkt jest niebieski.
+- Kliknij punkt prawym przyciskiem myszy, aby go usunąć. Możesz też zaznaczyć go lewym przyciskiem i użyć „Usuń punkt”.
+- Ciemne końce są stałe i wynikają z GPS urządzeń. Przy nakładających się punktach przybliż mapę. Przeciągnięcie tła przesuwa widok.
+- „Cofnij” przywraca do 50 ostatnich kroków przed zapisem. Limit wynosi 1000 punktów pośrednich. „Zapisz trasę” aktualizuje netlinkpoints w transakcji. „Anuluj” porzuca podgląd. Edytor nie tworzy ani nie usuwa połączeń logicznych.
+
+Uprawnienia są sprawdzane przez LMS. Poza Geo Mapą potrzebny jest dostęp do netdevedit dla urządzeń, netnodeedit dla węzłów, netdevadd dla dodawania i netlinkpoints dla tras (uprawnienie edycji mapy). Przed wdrożeniem sprawdź przypisania tych praw, bo dotychczasowi użytkownicy z nimi od razu otrzymają odpowiednie funkcje.
+
+„Historia zmian” otwiera dziennik LMS z filtrem modułu geomap. Wymaga phpui.logging i dostępu do archiveview. Zmiany GPS i tras zawierają wartości gps_before oraz gps_after w kolejności długość, szerokość. Dodanie urządzenia jest operacją modułu netdevadd. Wyłączony dziennik nie blokuje zapisu. Nie ma automatycznego przywracania z historii.
+
+## Wyznacz GPS
+
+Włącz warstwę komputerów klientów. Wybierz komputer na mapie, z wyszukiwarki lub listy Bez GPS. Kliknij „Wyznacz GPS” w szczegółach i wskaż punkt na mapie. Kolejne kliknięcia poprawiają pozycję. „Anuluj” zamyka podgląd bez zapisu. „Zapisz GPS” aktualizuje współrzędne, datę i autora modyfikacji komputera w LMS. Po odświeżeniu pozycja powiązanego ONT może się zmienić zgodnie z regułami GPON.
+
+Przycisk wymaga uprawnień do edycji komputerów (nodeedit) oprócz uprawnień do ich wyświetlania. Serwer sprawdza dostęp do komputera i zgodność pierwotnych współrzędnych. Po konflikcie odśwież dane i sprawdź pozycję przed kolejną próbą.
+
+## Raport przypisań
+
+Wybierz GPON → Warstwy → Klienci · 2+ ONT i 2+ komputery. Wymagane są uprawnienia do Monitora, listy i karty komputerów oraz karty klienta. Raport obejmuje klientów z co najmniej dwoma różnymi ONT i co najmniej dwoma różnymi komputerami, także bez GPS i odczytów SNMP. Lista jest niezależna od kadru i filtrów mapy. Filtr „Tylko ONT bez Hostów” pozostawia końcówki z oboma pustymi polami i wszystkie komputery danego klienta.
+
+Przy ustalaniu GPS pierwszeństwo mają Host 1 i Host 2 przypisane do klientów ONT. Różne pozycje obu Hostów wymagają weryfikacji. Jeśli przypisane komputery nie mają GPS, mapa może użyć pozycji urządzenia lub węzła. Przy pustych polach obowiązują reguły poniżej. Geo Mapa nie modyfikuje powiązań. Odnośnik edycji prowadzi do formularza Dasan. Pola Host są też używane w skryptach RADIUS i XML Provisioning.
+
+W panelu Warstwy opcja „Grupuj punkty przy oddalaniu” jest domyślnie włączona. Przeglądarka pamięta wspólny wybór dla sieci i GPON. Kliknięcie turkusowej grupy przybliża mapę. Przy wyłączonym grupowaniu punkty o identycznych współrzędnych nakładają się. Kliknięcie pozwala wybrać obiekt z listy. Grupowanie nie zmienia eksportowanych danych.
+
+## Narzędzia terenowe
+
+- Warstwy → Podkład pozwala przełączyć OpenStreetMap na ortofotomapę Polski GUGiK. Przeglądarka pobiera kafle z mapy.geoportal.gov.pl (WMS StandardResolution, Raster, EPSG:3857). Przy ograniczeniach połączeń zewnętrznych sprawdź dostęp do tego hosta. Podobnie jak w OSM zewnętrzny serwer otrzymuje zapytania o oglądany obszar. Punkty sieci są rysowane lokalnie.
+- Pomiar → klikaj kolejne punkty trasy. Cofnij usuwa ostatni punkt, Wyczyść zaczyna od nowa, Zakończ usuwa pomiar i przywraca wybieranie obiektów. Podana długość to suma przybliżonych odległości po powierzchni Ziemi. Nie uwzględnia przewyższeń, zwisów ani zapasu kabla. Kliknięcie istniejącego połączenia pokazuje długość według zapisanych punktów trasy.
+- Karta obiektu z GPS pozwala skopiować współrzędne lub otworzyć nawigację. Kliknięcie nawigacji przekazuje współrzędne celu do Google Maps.
+- GeoJSON i KML w panelu Warstwy obejmują wszystkie obiekty widocznych warstw po filtrach z całej sieci, również w grupach i poza kadrem. Pliki zawierają dane infrastruktury i mogą obejmować opisy oraz lokalizacje klientów. Brak GPS wyklucza obiekt z eksportu. Tymczasowe pomiary nie są eksportowane. CSV GPON nadal obejmuje tylko ONT w kadrze.
+
+## Komputery i GPON
+
+- W panelu Warstwy włącz „Komputery klientów”. Warstwa wymaga praw do listy i karty komputerów LMS. Wyświetla komputery z właścicielem, także w trybie GPON. W widoku sieci kolor odpowiada statusowi, w GPON komputery są fioletowe.
+- Przycisk GPON wymaga włączonego pluginu Dasan i dostępu do gpondasanmonitor. Można niezależnie wyświetlać komputery, OLT i ONT. Filtry GPON dotyczą ONT. CSV zawiera pasujące ONT z GPS w granicach widoku, również w grupach.
+- Dla osób z dostępem do komputerów pozycja ONT pochodzi z komputerów klientów przypisanych w gpondasanonu2customers. Pierwszeństwo mają komputery podłączone do urządzenia ONT. Kilka identycznych par GPS oznacza jedną lokalizację. Różne pozycje w wybranej grupie trafiają do „Bez GPS”. Bez GPS komputera lub bez praw do komputerów używany jest GPS urządzenia ONT lub jego węzła. Źródło lokalizacji widać w szczegółach ONT. Plugin nie zapisuje współrzędnych.
+- W widoku GPON automatyczne odświeżanie co minutę pobiera ponownie zestaw GPON z LMS i pamięci gpondasanmonitor.json. Nie wykonuje odczytu SNMP. Czas na dole dotyczy ostatniego odczytu zbiorczego, a karta ONT uwzględnia odczyty indywidualne.
+
+Jeśli import lub inicjalizacja MapLibre zakończy się błędem, plugin pokaże powód i spróbuje otworzyć mapę 2D przez js/OpenLayers/OpenLayers.js z LMS. Tryb 2D grupuje punkty według siatki, więc skład grup może różnić się od MapLibre. Przy dużych sieciach wyłączenie grupowania może spowolnić mapę.
+
+## Instalacja
+
+1. Rozpakuj katalog LMSGeoMapPlugin w katalogu plugins LMS. Plik główny powinien znajdować się pod ścieżką plugins/LMSGeoMapPlugin/LMSGeoMapPlugin.php.
+2. Na serwerze w katalogu głównym LMS (obok composer.json i index.php) wykonaj `composer dump-autoload --no-scripts --no-plugins`. LMS wykrywa wtyczki przez mapę klas Composera. Sprawdź wynik poleceniem `php -r 'require "vendor/autoload.php"; var_dump(class_exists("LMSGeoMapPlugin"));'` w powłoce Linux. Oczekiwany wynik to `bool(true)`. Odśwież listę wtyczek i włącz Geo Mapę. Nie wymaga migracji bazy.
+3. Przyznaj uprawnienie „Geo Mapa – podgląd infrastruktury i adresów IP” tylko osobom uprawnionym do podglądu całej infrastruktury. Obejmuje ono także dane bez GPS. Dostęp do kart urządzeń i węzłów zależy od osobnych uprawnień LMS.
+4. Odśwież sesję LMS. Otwórz Osprzęt sieciowy → Geo Mapa lub ?m=geomap.
+5. Sprawdź konto z dostępem oraz konto bez dostępu, także dla ?m=geomap&data=network i ?m=geomap&data=status. Porównaj wybrany węzeł, urządzenie i trasę z kartami LMS.
+
+Wyłączenie pluginu usuwa jego pozycję z menu. Dotychczasowa Mapa działa niezależnie.
+
+## Działanie
+
+- Mapa wczytuje całą infrastrukturę przy otwarciu oraz po kliknięciu „Odśwież”. Wbudowane grupowanie punktów działa w przeglądarce. Przy dużych instalacjach należy sprawdzić czas pobierania danych i zużycie pamięci.
+- Status pochodzi z ostatniej aktywności w vnodes i ustawienia phpui.lastonline_limit. Odświeżanie co minutę pobiera wyłącznie statusy w aktywnej karcie. Plugin nie wykonuje pingów ani odczytów SNMP.
+- Pozycja urządzenia pochodzi z węzła, a w razie braku kompletnej pary współrzędnych z urządzenia. Linie wymagają GPS obu końców. Filtry połączeń działają niezależnie od filtrów punktów.
+- Przeglądarka zapamiętuje położenie, skalę i filtry warstw w localStorage (lms.geo.view). Wyszukiwanie obejmuje całą sieć, a wybór wyniku włącza odpowiednie warstwy.
+- MapLibre GL JS 6.22.0 z pakietu npm maplibre-gl, licencja w vendor/package/LICENSE.txt. Wymaga WebGL 2 i możliwości uruchamiania workerów. Biblioteka jest lokalna.
+- Podkład pobierany z https://tile.openstreetmap.org przez przeglądarkę. Operator podkładu widzi adres IP oraz żądane kafle odpowiadające oglądanemu obszarowi. Przed większym wdrożeniem sprawdź zasady https://operations.osmfoundation.org/policies/tiles/ i rozważ własny serwer kafli.
