@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS geomap_ont_readings (
+    olt_id INTEGER NOT NULL,
+    onu_key VARCHAR(48) NOT NULL,
+    read_at BIGINT NOT NULL,
+    payload TEXT NOT NULL,
+    PRIMARY KEY (olt_id, onu_key)
+) ENGINE=InnoDB;
+
+INSERT INTO dbinfo (keytype, keyvalue)
+SELECT 'dbversion_LMSGeoMapPlugin', '2026121500'
+FROM (SELECT COUNT(*) FROM geomap_ont_readings WHERE 1 = 0) AS installed
+ON DUPLICATE KEY UPDATE keyvalue = '2026121500';

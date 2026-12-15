@@ -47,6 +47,9 @@ class GeoMapHandler
     public function permissions($data = null)
     {
         AccessRights::getInstance()->insertPermission(new Permission(
+            'geomap_gpon', 'Geo Mapa – odczyty GPON', '^geomapgpon$', null, array()
+        ), AccessRights::FIRST_FORBIDDEN_PERMISSION);
+        AccessRights::getInstance()->insertPermission(new Permission(
             'geomap_view', 'Geo Mapa – podgląd infrastruktury i adresów IP',
             '^geomap$', null, array('netdevices' => array('geomap'))
         ), AccessRights::FIRST_FORBIDDEN_PERMISSION);

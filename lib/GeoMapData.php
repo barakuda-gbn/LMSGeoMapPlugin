@@ -296,15 +296,25 @@ class GeoMapData
         return $positions;
     }
 
-    public function gpon($path, $hasComputers = false)
+    public function gpon($cache, $hasComputers = false, $standalone = false)
     {
-        $positions = $hasComputers ? $this->customerPositions() : array();
-        $cache = json_decode((string) @file_get_contents($path), true) ?: array();
-        $olts = $this->db->GetAll('SELECT g.id, d.id AS device, d.name, d.model, a.location,
+        $positions = $hasComputers && !$standalone ? $this->customerPositions() : array();
+        $nodes = array();
+        if ($standalone && $hasComputers) {
+            foreach ($this->db->GetAll('SELECT id, location, longitude AS lon, latitude AS lat
+                FROM vnodes WHERE ownerid > 0') ?: array() as $node) {
+                $nodes[$node['id']] = array('xy' => $this->coordinates($node), 'location' => $node['location']);
+            }
+        }
+        $olts = $standalone ? $this->db->GetAll('SELECT d.id, d.id AS device, d.name, d.model, a.location,
+            d.longitude AS lon, d.latitude AS lat, n.latitude AS nlat, n.longitude AS nlon
+            FROM netdevices d LEFT JOIN netnodes n ON n.id = d.netnodeid
+            LEFT JOIN vaddresses a ON a.id = d.address_id WHERE d.id IN ?', array(array_keys($cache['counts']) ?: array(0)))
+            : $this->db->GetAll('SELECT g.id, d.id AS device, d.name, d.model, a.location,
             d.longitude AS lon, d.latitude AS lat, n.latitude AS nlat, n.longitude AS nlon
             FROM gpondasanolts g JOIN netdevices d ON d.id = g.netdeviceid
             LEFT JOIN netnodes n ON n.id = d.netnodeid LEFT JOIN vaddresses a ON a.id = d.address_id');
-        $onus = $this->db->GetAll('SELECT o.id, o.name, o.onudescription, o.onuid, l.numport,
+        $onus = $standalone ? array() : $this->db->GetAll('SELECT o.id, o.name, o.onudescription, o.onuid, l.numport,
             l.netdevicesid AS device, a.location, d.longitude AS lon, d.latitude AS lat,
             n.latitude AS nlat, n.longitude AS nlon
             FROM gpondasanonus o JOIN gpondasanonu2olts l ON l.gpononuid = o.id
@@ -347,6 +357,9 @@ class GeoMapData
                 $position = count($candidates) === 1 ? reset($candidates) : null;
                 $ambiguous = count($candidates) > 1;
                 $entry = $entries[$index] ?? array();
+                if ($standalone && isset($nodes[$entry['node_id'] ?? 0])) {
+                    $position = $nodes[$entry['node_id']];
+                }
                 $activity = array('active(2)' => 'active', 'running(3)' => 'active',
                     'inactive(1)' => 'inactive', 'disable(7)' => 'inactive')[$entry['status'] ?? ''] ?? 'unknown';
                 $signal = $entry['signal'] ?? '';

@@ -675,7 +675,7 @@ function details(key) {
         }
         if (p.location) append('p', p.location);
         append('small', p.xy ? p.xy.slice().reverse().join(', ') : 'Brak współrzędnych GPS');
-        if (p.id) append('a', 'Karta ' + p.kind.toUpperCase() + ' ↗').href =
+        if (p.id && network.dasanLinks) append('a', 'Karta ' + p.kind.toUpperCase() + ' ↗').href =
             '?m=gpondasan' + (p.kind === 'olt' ? 'olt' : 'onu') + 'info&id=' + p.id;
         return;
     }
@@ -786,6 +786,7 @@ async function refresh(full, target = gpon) {
         if (gpon) network.receivedAt = Date.now();
         updateAges();
         ui('mode').hidden = !data.hasGpon;
+        ui('monitor').hidden = !data.hasMonitor;
         ui('group').hidden = !data.canGroup;
         ui('report').hidden = !data.hasReport;
         ui('computers').hidden = !data.hasComputers;

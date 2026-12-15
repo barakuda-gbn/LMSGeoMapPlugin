@@ -1,8 +1,8 @@
-# LMSGeoMapPlugin — Geo Mapa 1.0.0
+# LMSGeoMapPlugin — Geo Mapa 1.1.3
 
-Geo Mapa to wtyczka do LMS dostępna w menu **Osprzęt sieciowy → Geo Mapa**. Pokazuje węzły, urządzenia, komputery klientów i połączenia na interaktywnej mapie. Pozwala edytować trasy, wyznaczać współrzędne GPS i tworzyć grupy klientów z zaznaczonego obszaru. Integracja z LMSGponDasanPlugin dodaje widok GPON z pomiarami sygnału ONT.
+Geo Mapa to wtyczka do LMS dostępna w menu **Osprzęt sieciowy → Geo Mapa**. Pokazuje węzły, urządzenia, komputery klientów i połączenia na interaktywnej mapie. Pozwala edytować trasy, wyznaczać współrzędne GPS i tworzyć grupy klientów z zaznaczonego obszaru. Opcjonalny kolektor GPON działa również bez LMSGponDasanPlugin.
 
-**Wydanie `v1.0.0`** · [Instalacja](#instalacja) · [Edycja infrastruktury](#edycja-infrastruktury) · [Komputery i GPON](#komputery-i-gpon)
+**Wersja 1.1.3** · [Instalacja](#instalacja) · [Kolektor GPON](#kolektor-gpon) · [Edycja infrastruktury](#edycja-infrastruktury) · [Komputery i GPON](#komputery-i-gpon)
 
 ## Tworzenie grupy klientów z mapy
 
@@ -70,13 +70,65 @@ W panelu Warstwy opcja „Grupuj punkty przy oddalaniu” jest domyślnie włąc
 ## Komputery i GPON
 
 - W panelu Warstwy włącz „Komputery klientów”. Warstwa wymaga praw do listy i karty komputerów LMS. Wyświetla komputery z właścicielem, także w trybie GPON. W widoku sieci kolor odpowiada statusowi, w GPON komputery są fioletowe.
-- Przycisk GPON wymaga włączonego pluginu Dasan i dostępu do gpondasanmonitor. Można niezależnie wyświetlać komputery, OLT i ONT. Filtry GPON dotyczą ONT. CSV zawiera pasujące ONT z GPS w granicach widoku, również w grupach.
+- Widok GPON wymaga prawa „Geo Mapa – odczyty GPON” lub dostępu do GPON Monitora w aktywnej wtyczce Dasan. Raport przypisań i odnośniki do kart Dasana są dostępne przy integracji z Dasanem. CSV obejmuje pasujące ONT z GPS w granicach widoku.
 - Dla osób z dostępem do komputerów pozycja ONT pochodzi z komputerów klientów przypisanych w gpondasanonu2customers. Pierwszeństwo mają komputery podłączone do urządzenia ONT. Kilka identycznych par GPS oznacza jedną lokalizację. Różne pozycje w wybranej grupie trafiają do „Bez GPS”. Bez GPS komputera lub bez praw do komputerów używany jest GPS urządzenia ONT lub jego węzła. Źródło lokalizacji widać w szczegółach ONT. Plugin nie zapisuje współrzędnych.
-- W widoku GPON automatyczne odświeżanie co minutę pobiera ponownie zestaw GPON z LMS i pamięci gpondasanmonitor.json. Nie wykonuje odczytu SNMP. Czas na dole dotyczy ostatniego odczytu zbiorczego, a karta ONT uwzględnia odczyty indywidualne.
+- Odświeżanie co minutę pobiera ostatnie dane z LMS bez wykonywania SNMP. Stopka pokazuje czas ostatniej próby zbiorczej. Karta ONT pokazuje czas pomiaru danej końcówki, również przy nieudanym odczycie OLT.
 
 Jeśli import lub inicjalizacja MapLibre zakończy się błędem, plugin pokaże powód i spróbuje otworzyć mapę 2D przez js/OpenLayers/OpenLayers.js z LMS. Tryb 2D grupuje punkty według siatki, więc skład grup może różnić się od MapLibre. Przy dużych sieciach wyłączenie grupowania może spowolnić mapę.
 
+## Kolektor GPON
+
+Funkcja opcjonalna. Obsługuje OLT zgodne z SLE-GPON-MIB Dasan. Wymaga PHP CLI z rozszerzeniami snmp i mbstring, dostępu do bazy LMS oraz prawa zapisu w katalogu cache LMS. Uruchamiaj na tym samym serwerze i jako ten sam użytkownik systemowy co PHP LMS. Użyj tego samego pliku lms.ini (domyślnie `/etc/lms/lms.ini`, inna ścieżka przez `--config=/ścieżka/lms.ini`).
+
+Przed pierwszym uruchomieniem kolektora otwórz LMS z włączoną wtyczką Geo Mapa. LMS automatycznie utworzy tabelę odczytów.
+
+Wybierz jeden z poniższych trybów przed pierwszym zapisem. Tabela `geomap_ont_readings` przechowuje jeden aktualny rekord na OLT i indeks port.ONT, czas Unix w `read_at` oraz pomiary w `payload` (JSON). Rekord z `olt_id = 0` zawiera tryb i podsumowanie. Zapis jest transakcyjny. Na MySQL/MariaDB używaj InnoDB. Brak statusów z OLT zachowuje poprzednie pomiary i ich daty. Nie ma historii pomiarów.
+
+### Instalacja z tabelami Dasana
+
+Kolektor czyta konfigurację SNMP z `gpondasanolts`. Dla lokalizacji potrzebne są również tabele ONT i powiązań Dasana. Wykonaj pierwszy odczyt.
+
+```sh
+php plugins/LMSGeoMapPlugin/bin/geomap-poll.php
+```
+
+Żeby GPONMonitor korzystał z tej samej tabeli, zainstaluj również zgodny moduł `LMSGponDasanPlugin/modules/gpondasanmonitor.php`. Przy pustej tabeli oba widoki czekają na pierwszy odczyt z kolektora lub ręczne odświeżenie w GPONMonitorze. Dawne pomiary z `gpondasanmonitor.json` nie są importowane. Wspólna blokada `gpondasanmonitor.json.lock` zapobiega nakładaniu się odczytów.
+
+### Instalacja bez wtyczki Dasan
+
+Dodaj OLT w osprzęcie LMS. Zapisz plik `/etc/lms/geomap.json` poza katalogiem WWW i repozytorium. Ogranicz jego odczyt do konta kolektora. Przykład dla SNMPv2c używa fikcyjnych danych.
+
+```json
+[
+  {
+    "device_id": 42,
+    "snmp_host": "192.0.2.10",
+    "snmp_version": 2,
+    "snmp_community": "UZUPELNIJ",
+    "nodes": {"ABCD01020304": 1234}
+  }
+]
+```
+
+`device_id` jest ID urządzenia w netdevices. W `nodes` przypisz numer seryjny ONT do ID komputera LMS z GPS. Bez powiązania ONT trafi na listę „Bez GPS”. Opcjonalne `ports` to tablica numerycznych indeksów portów do odczytu awaryjnego. Dla SNMPv3 ustaw `snmp_version` na 3 i podaj `snmp_username`, `snmp_sec_level` oraz odpowiednio `snmp_auth_protocol`, `snmp_password`, `snmp_privacy_protocol`, `snmp_privacy_passphrase`.
+
+```sh
+php plugins/LMSGeoMapPlugin/bin/geomap-poll.php --olts=/etc/lms/geomap.json
+```
+
+### Harmonogram
+
+Przykład dla crontab użytkownika PHP, co pięć minut. Dostosuj ścieżki. W trybie samodzielnym dopisz `--olts=/etc/lms/geomap.json` również w cronie.
+
+```cron
+*/5 * * * * /usr/bin/php /var/www/html/plugins/LMSGeoMapPlugin/bin/geomap-poll.php
+```
+
+Kod wyjścia 0 oznacza powodzenie, 1 błąd konfiguracji lub zapisu, 2 niepełny odczyt OLT, 75 zajętą lub niedostępną blokadę. Po pierwszym odczycie odśwież sesję LMS i sprawdź czas pomiaru na karcie ONT.
+
 ## Instalacja
+
+Od wersji 1.1.1 LMS przy pierwszym załadowaniu włączonej wtyczki po instalacji lub aktualizacji tworzy tabelę `geomap_ont_readings` i zapisuje wersję schematu w `dbinfo` pod kluczem `dbversion_LMSGeoMapPlugin`. Konto bazy LMS musi mieć wtedy prawo CREATE i możliwość zapisu w dbinfo. Wgraj również katalog `doc` z plikami `lms.mysql` i `lms.pgsql`. Istniejąca tabela i pomiary pozostają bez zmian. Harmonogram CRON konfiguruje się osobno.
 
 Rozpakuj wtyczkę do `plugins/LMSGeoMapPlugin`. Jeśli pobierasz źródła z GitHuba, usuń z nazwy katalogu końcówkę z numerem wersji lub nazwą gałęzi. Sprawdź, czy plik główny znajduje się pod ścieżką `plugins/LMSGeoMapPlugin/LMSGeoMapPlugin.php`.
 
@@ -93,7 +145,7 @@ tar -xzf maplibre-gl-6.22.0.tgz -C vendor package/LICENSE.txt package/dist/mapli
 ### Włączenie w LMS
 
 1. Skopiuj kompletny katalog wtyczki na serwer LMS, jeśli przygotowujesz go lokalnie.
-2. Na serwerze w katalogu głównym LMS (obok composer.json i index.php) wykonaj `composer dump-autoload --no-scripts --no-plugins`. LMS wykrywa wtyczki przez mapę klas Composera. Sprawdź wynik poleceniem `php -r 'require "vendor/autoload.php"; var_dump(class_exists("LMSGeoMapPlugin"));'` w powłoce Linux. Oczekiwany wynik to `bool(true)`. Odśwież listę wtyczek i włącz Geo Mapę. Nie wymaga migracji bazy.
+2. Na serwerze w katalogu głównym LMS (obok composer.json i index.php) wykonaj `composer dump-autoload --no-scripts --no-plugins`. LMS wykrywa wtyczki przez mapę klas Composera. Sprawdź wynik poleceniem `php -r 'require "vendor/autoload.php"; var_dump(class_exists("LMSGeoMapPlugin"));'` w powłoce Linux. Oczekiwany wynik to `bool(true)`. Odśwież listę wtyczek i włącz Geo Mapę.
 3. Przyznaj uprawnienie „Geo Mapa – podgląd infrastruktury i adresów IP” tylko osobom uprawnionym do podglądu całej infrastruktury. Obejmuje ono także dane bez GPS. Dostęp do kart urządzeń i węzłów zależy od osobnych uprawnień LMS.
 4. Odśwież sesję LMS. Otwórz Osprzęt sieciowy → Geo Mapa lub ?m=geomap.
 5. Sprawdź konto z dostępem oraz konto bez dostępu, także dla ?m=geomap&data=network i ?m=geomap&data=status. Porównaj wybrany węzeł, urządzenie i trasę z kartami LMS.

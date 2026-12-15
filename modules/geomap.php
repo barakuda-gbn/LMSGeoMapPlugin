@@ -85,10 +85,15 @@ if (isset($_GET['data'])) {
         echo json_encode(array('saved' => $status === 200));
         exit;
     }
-    $hasGpon = LMSPluginManager::isPluginEnabled('gpon-dasan')
-        && Auth::GetCurrentUser() && !empty($rights)
-        && AccessRights::getInstance()->checkRights('gpondasanmonitor', $rights);
-    $hasReport = $hasGpon && $hasComputers && AccessRights::getInstance()->checkRights('customerinfo', $rights);
+    require_once $rootDir . '/lib/GeoMapReadings.php';
+    $store = new GeoMapReadings($DB);
+    $mode = $store->installed() ? $store->mode() : null;
+    $standalone = $mode === 'standalone';
+    $dasan = !$standalone && LMSPluginManager::isPluginEnabled('gpon-dasan');
+    $monitor = $dasan && !empty($rights) && AccessRights::getInstance()->checkRights('gpondasanmonitor', $rights);
+    $hasGpon = Auth::GetCurrentUser() && !empty($rights) && ($monitor
+        || (($standalone || $mode === 'dasan' || $dasan) && AccessRights::getInstance()->checkRights('geomapgpon', $rights)));
+    $hasReport = $monitor && $hasComputers && AccessRights::getInstance()->checkRights('customerinfo', $rights);
     if ($_GET['data'] === 'assignments') {
         if (!$hasReport) {
             http_response_code(403);
@@ -103,7 +108,9 @@ if (isset($_GET['data'])) {
             http_response_code(403);
             exit;
         }
-        $result = $geo->gpon(CACHE_DIR . '/gpondasanmonitor.json', $hasComputers);
+        $cache = $mode ? $store->load() : array();
+        $result = $geo->gpon($cache, $hasComputers, $standalone);
+        $result['dasanLinks'] = $dasan;
     } elseif ($_GET['data'] === 'status') {
         $result = $geo->status();
     } else {
@@ -112,6 +119,7 @@ if (isset($_GET['data'])) {
         $result['history'] = !empty($SYSLOG) && !empty($rights) && AccessRights::getInstance()->checkRights('archiveview', $rights);
     }
     $result['hasGpon'] = (bool) $hasGpon;
+    $result['hasMonitor'] = (bool) $monitor;
     $result['hasReport'] = (bool) $hasReport;
     $result['hasComputers'] = (bool) $hasComputers;
     $result['canGroup'] = (bool) $canGroup;
