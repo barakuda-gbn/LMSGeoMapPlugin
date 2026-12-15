@@ -1,6 +1,6 @@
 # LMSGeoMapPlugin — Geo Mapa 1.1.3
 
-Geo Mapa to wtyczka do LMS dostępna w menu **Osprzęt sieciowy → Geo Mapa**. Pokazuje węzły, urządzenia, komputery klientów i połączenia na interaktywnej mapie. Pozwala edytować trasy, wyznaczać współrzędne GPS i tworzyć grupy klientów z zaznaczonego obszaru. Opcjonalny kolektor GPON działa również bez LMSGponDasanPlugin.
+Geo Mapa to wtyczka do LMS dostępna w menu **Osprzęt sieciowy → Geo Mapa**. Pokazuje węzły, urządzenia, komputery klientów i połączenia na interaktywnej mapie. Pozwala edytować trasy, wyznaczać współrzędne GPS i tworzyć grupy klientów z zaznaczonego obszaru. Opcjonalny kolektor GPON pobiera przez SNMP statusy ONT i pomiary sygnału optycznego.
 
 **Wersja 1.1.3** · [Instalacja](#instalacja) · [Kolektor GPON](#kolektor-gpon) · [Edycja infrastruktury](#edycja-infrastruktury) · [Komputery i GPON](#komputery-i-gpon)
 
@@ -52,9 +52,9 @@ Włącz warstwę komputerów klientów. Wybierz komputer na mapie, z wyszukiwark
 
 Przycisk wymaga uprawnień do edycji komputerów (nodeedit) oprócz uprawnień do ich wyświetlania. Serwer sprawdza dostęp do komputera i zgodność pierwotnych współrzędnych. Po konflikcie odśwież dane i sprawdź pozycję przed kolejną próbą.
 
-## Raport przypisań
+## Raport przypisań przy integracji z Dasanem
 
-Wybierz GPON → Warstwy → Klienci · 2+ ONT i 2+ komputery. Wymagane są uprawnienia do Monitora, listy i karty komputerów oraz karty klienta. Raport obejmuje klientów z co najmniej dwoma różnymi ONT i co najmniej dwoma różnymi komputerami, także bez GPS i odczytów SNMP. Lista jest niezależna od kadru i filtrów mapy. Filtr „Tylko ONT bez Hostów” pozostawia końcówki z oboma pustymi polami i wszystkie komputery danego klienta.
+Jeśli raport jest dostępny na Twoim koncie, wybierz GPON → Warstwy → Klienci · 2+ ONT i 2+ komputery. Raport wymaga dostępu do danych GPON we wtyczce Dasan, listy i kart komputerów oraz karty klienta. Raport obejmuje klientów z co najmniej dwoma różnymi ONT i co najmniej dwoma różnymi komputerami, także bez GPS i odczytów SNMP. Lista jest niezależna od kadru i filtrów mapy. Filtr „Tylko ONT bez Hostów” pozostawia końcówki z oboma pustymi polami i wszystkie komputery danego klienta.
 
 Przy ustalaniu GPS pierwszeństwo mają Host 1 i Host 2 przypisane do klientów ONT. Różne pozycje obu Hostów wymagają weryfikacji. Jeśli przypisane komputery nie mają GPS, mapa może użyć pozycji urządzenia lub węzła. Przy pustych polach obowiązują reguły poniżej. Geo Mapa nie modyfikuje powiązań. Odnośnik edycji prowadzi do formularza Dasan. Pola Host są też używane w skryptach RADIUS i XML Provisioning.
 
@@ -70,8 +70,9 @@ W panelu Warstwy opcja „Grupuj punkty przy oddalaniu” jest domyślnie włąc
 ## Komputery i GPON
 
 - W panelu Warstwy włącz „Komputery klientów”. Warstwa wymaga praw do listy i karty komputerów LMS. Wyświetla komputery z właścicielem, także w trybie GPON. W widoku sieci kolor odpowiada statusowi, w GPON komputery są fioletowe.
-- Widok GPON wymaga prawa „Geo Mapa – odczyty GPON” lub dostępu do GPON Monitora w aktywnej wtyczce Dasan. Raport przypisań i odnośniki do kart Dasana są dostępne przy integracji z Dasanem. CSV obejmuje pasujące ONT z GPS w granicach widoku.
-- Dla osób z dostępem do komputerów pozycja ONT pochodzi z komputerów klientów przypisanych w gpondasanonu2customers. Pierwszeństwo mają komputery podłączone do urządzenia ONT. Kilka identycznych par GPS oznacza jedną lokalizację. Różne pozycje w wybranej grupie trafiają do „Bez GPS”. Bez GPS komputera lub bez praw do komputerów używany jest GPS urządzenia ONT lub jego węzła. Źródło lokalizacji widać w szczegółach ONT. Plugin nie zapisuje współrzędnych.
+- Aby udostępnić użytkownikowi widok GPON, nadaj mu uprawnienie „Geo Mapa – odczyty GPON”. Eksport CSV obejmuje ONT z GPS widoczne w bieżącym kadrze po zastosowaniu filtrów.
+- W trybie samodzielnym mapa ustala pozycję ONT na podstawie komputera wskazanego w pliku `geomap.json`. Użytkownik potrzebuje dostępu do listy i kart komputerów LMS.
+- Przy integracji z Dasanem pozycja ONT pochodzi z komputerów klientów przypisanych w gpondasanonu2customers. Pierwszeństwo mają komputery podłączone do urządzenia ONT. Kilka identycznych par GPS oznacza jedną lokalizację. Różne pozycje w wybranej grupie trafiają do „Bez GPS”. Bez GPS komputera lub bez praw do komputerów używany jest GPS urządzenia ONT lub jego węzła. Źródło lokalizacji widać w szczegółach ONT. Geo Mapa nie zapisuje wyliczonej pozycji ONT w bazie.
 - Odświeżanie co minutę pobiera ostatnie dane z LMS bez wykonywania SNMP. Stopka pokazuje czas ostatniej próby zbiorczej. Karta ONT pokazuje czas pomiaru danej końcówki, również przy nieudanym odczycie OLT.
 
 Jeśli import lub inicjalizacja MapLibre zakończy się błędem, plugin pokaże powód i spróbuje otworzyć mapę 2D przez js/OpenLayers/OpenLayers.js z LMS. Tryb 2D grupuje punkty według siatki, więc skład grup może różnić się od MapLibre. Przy dużych sieciach wyłączenie grupowania może spowolnić mapę.
@@ -92,7 +93,7 @@ Kolektor czyta konfigurację SNMP z `gpondasanolts`. Dla lokalizacji potrzebne s
 php plugins/LMSGeoMapPlugin/bin/geomap-poll.php
 ```
 
-Żeby GPONMonitor korzystał z tej samej tabeli, zainstaluj również zgodny moduł `LMSGponDasanPlugin/modules/gpondasanmonitor.php`. Przy pustej tabeli oba widoki czekają na pierwszy odczyt z kolektora lub ręczne odświeżenie w GPONMonitorze. Dawne pomiary z `gpondasanmonitor.json` nie są importowane. Wspólna blokada `gpondasanmonitor.json.lock` zapobiega nakładaniu się odczytów.
+Pierwsze pomiary pojawią się po udanym odczycie z OLT. Kolektor korzysta z blokady, która zapobiega równoczesnemu uruchomieniu kilku odczytów.
 
 ### Instalacja bez wtyczki Dasan
 
@@ -155,7 +156,7 @@ Wyłączenie pluginu usuwa jego pozycję z menu. Dotychczasowa Mapa działa niez
 ## Działanie
 
 - Mapa wczytuje całą infrastrukturę przy otwarciu oraz po kliknięciu „Odśwież”. Wbudowane grupowanie punktów działa w przeglądarce. Przy dużych instalacjach należy sprawdzić czas pobierania danych i zużycie pamięci.
-- Status pochodzi z ostatniej aktywności w vnodes i ustawienia phpui.lastonline_limit. Odświeżanie co minutę pobiera wyłącznie statusy w aktywnej karcie. Plugin nie wykonuje pingów ani odczytów SNMP.
+- Status pochodzi z ostatniej aktywności w vnodes i ustawienia phpui.lastonline_limit. Odświeżanie co minutę pobiera wyłącznie statusy w aktywnej karcie. Odświeżanie mapy w przeglądarce nie uruchamia pingów ani odczytów SNMP.
 - Pozycja urządzenia pochodzi z węzła, a w razie braku kompletnej pary współrzędnych z urządzenia. Linie wymagają GPS obu końców. Filtry połączeń działają niezależnie od filtrów punktów.
 - Przeglądarka zapamiętuje położenie, skalę i filtry warstw w localStorage (lms.geo.view). Wyszukiwanie obejmuje całą sieć, a wybór wyniku włącza odpowiednie warstwy.
 - MapLibre GL JS 6.22.0 z pakietu npm maplibre-gl, licencja w vendor/package/LICENSE.txt. Wymaga WebGL 2 i możliwości uruchamiania workerów. Biblioteka jest lokalna.
