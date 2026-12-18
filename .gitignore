@@ -10,5 +10,14 @@ config.local.php
 *.pem
 __pycache__/
 .venv/
-vendor/
+# Dołączamy tylko pliki MapLibre używane przez Geo Mapę i licencję.
+/vendor/*
+!/vendor/package/
+/vendor/package/*
+!/vendor/package/LICENSE.txt
+!/vendor/package/dist/
+/vendor/package/dist/*
+!/vendor/package/dist/maplibre-gl.mjs
+!/vendor/package/dist/maplibre-gl-worker.mjs
+!/vendor/package/dist/maplibre-gl.css
 node_modules/

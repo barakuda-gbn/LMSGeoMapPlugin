@@ -131,17 +131,27 @@ Kod wyjścia 0 oznacza powodzenie, 1 błąd konfiguracji lub zapisu, 2 niepełny
 
 Od wersji 1.1.1 LMS przy pierwszym załadowaniu włączonej wtyczki po instalacji lub aktualizacji tworzy tabelę `geomap_ont_readings` i zapisuje wersję schematu w `dbinfo` pod kluczem `dbversion_LMSGeoMapPlugin`. Konto bazy LMS musi mieć wtedy prawo CREATE i możliwość zapisu w dbinfo. Wgraj również katalog `doc` z plikami `lms.mysql` i `lms.pgsql`. Istniejąca tabela i pomiary pozostają bez zmian. Harmonogram CRON konfiguruje się osobno.
 
-Rozpakuj wtyczkę do `plugins/LMSGeoMapPlugin`. Jeśli pobierasz źródła z GitHuba, usuń z nazwy katalogu końcówkę z numerem wersji lub nazwą gałęzi. Sprawdź, czy plik główny znajduje się pod ścieżką `plugins/LMSGeoMapPlugin/LMSGeoMapPlugin.php`.
+### Pobieranie wtyczki
 
-### MapLibre GL JS
-
-Pełna paczka wtyczki zawiera bibliotekę w `vendor/package`. Jeśli instalujesz źródła z GitHuba, Git pomija katalog `vendor`. Uzupełnij go, wykonując poniższe polecenia w katalogu wtyczki na komputerze z npm i tar.
+Aby zainstalować wtyczkę przez Git, wykonaj w katalogu głównym LMS poniższe polecenie.
 
 ```sh
-mkdir -p vendor
-npm pack maplibre-gl@6.22.0 --ignore-scripts
-tar -xzf maplibre-gl-6.22.0.tgz -C vendor package/LICENSE.txt package/dist/maplibre-gl.css package/dist/maplibre-gl.mjs package/dist/maplibre-gl-worker.mjs
+git clone https://github.com/barakuda-gbn/LMSGeoMapPlugin.git plugins/LMSGeoMapPlugin
 ```
+
+Możesz też pobrać ZIP z gałęzi `main` i rozpakować go do `plugins/LMSGeoMapPlugin`. Usuń końcówkę `-main` z nazwy katalogu. Sprawdź, czy plik główny znajduje się pod ścieżką `plugins/LMSGeoMapPlugin/LMSGeoMapPlugin.php`.
+
+Gałąź `main` zawiera MapLibre GL JS 6.22.0 wraz z licencją w `vendor/package`. Instalacja nie wymaga npm. Przy kopiowaniu wtyczki na serwer zachowaj ten katalog.
+
+### Aktualizacja przez Git
+
+Jeśli wtyczkę zainstalowano przez `git clone`, wykonaj w katalogu głównym LMS poniższe polecenie.
+
+```sh
+git -C plugins/LMSGeoMapPlugin pull --ff-only origin main
+```
+
+Po aktualizacji odśwież Geo Mapę skrótem Ctrl+F5.
 
 ### Włączenie w LMS
 
