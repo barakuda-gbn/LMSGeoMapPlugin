@@ -5,7 +5,7 @@ class LMSGeoMapPlugin extends LMSPlugin
     const PLUGIN_DIRECTORY_NAME = 'LMSGeoMapPlugin';
     const PLUGIN_NAME = 'Geo Mapa';
     const PLUGIN_DESCRIPTION = 'Interaktywna mapa urządzeń, węzłów i połączeń LMS';
-    const PLUGIN_SOFTWARE_VERSION = '1.1.3';
+    const PLUGIN_SOFTWARE_VERSION = '1.2.0';
     const PLUGIN_DB_VERSION = '2026121500';
     const PLUGIN_AUTHOR = 'Tomasz Andres &lt;barakuda@gbn.pl&gt;';
     const PLUGIN_REPO_URL = 'https://github.com/barakuda-gbn/LMSGeoMapPlugin.git';

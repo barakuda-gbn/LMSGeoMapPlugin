@@ -1,8 +1,8 @@
-# LMSGeoMapPlugin — Geo Mapa 1.1.3
+# LMSGeoMapPlugin — Geo Mapa 1.2.0
 
 Geo Mapa to wtyczka do LMS dostępna w menu **Osprzęt sieciowy → Geo Mapa**. Pokazuje węzły, urządzenia, komputery klientów i połączenia na interaktywnej mapie. Pozwala edytować trasy, wyznaczać współrzędne GPS i tworzyć grupy klientów z zaznaczonego obszaru. Opcjonalny kolektor GPON pobiera przez SNMP statusy ONT i pomiary sygnału optycznego.
 
-**Wersja 1.1.3** · [Instalacja](#instalacja) · [Kolektor GPON](#kolektor-gpon) · [Edycja infrastruktury](#edycja-infrastruktury) · [Komputery i GPON](#komputery-i-gpon)
+**Wersja 1.2.0** · [Instalacja](#instalacja) · [Kolektor GPON](#kolektor-gpon) · [Edycja infrastruktury](#edycja-infrastruktury) · [Komputery i GPON](#komputery-i-gpon)
 
 ## Tworzenie grupy klientów z mapy
 
@@ -26,7 +26,11 @@ W widoku sieci włącz „Komputery klientów”. Opcja „Przyłącza klientów
 
 Fiolet oznacza światłowód, niebieski kabel przewodowy, a pomarańczowa linia przerywana łącze radiowe. Kliknij linię, aby sprawdzić końce, odległość w linii prostej oraz przepustowość. Przyłącza są poglądowe i nie korzystają z edytora tras między urządzeniami. Brak przypisanego urządzenia, brak GPS jednego z końców albo identyczne współrzędne wykluczają rysowanie linii. W GeoJSON i KML przyłącza mają atrybut kind równy access.
 
-W GPON stopka pokazuje wiek i datę odczytu zbiorczego. Szczegóły ONT pokazują wiek pomiaru danej końcówki. Liczniki działają lokalnie nawet przy wyłączonej opcji „Statusy co 60 s”. Pobranie tych samych danych z pamięci nie zeruje ich wieku.
+## Automatyczne odświeżanie
+
+W stopce wybierz odświeżanie co 30 sekund, 1 minutę (domyślnie), 5 lub 10 minut albo „Wyłączone”. Przeglądarka zapamiętuje wybór dla obu widoków. Odświeżanie jest wstrzymane w ukrytej karcie, podczas edycji mapy i przy zaznaczaniu obszaru.
+
+W widoku sieci mapa pobiera statusy. W widoku GPON serwer sprawdza wersję pomiarów i przesyła pełny zestaw po kolejnym zapisie, również po odczycie pojedynczego ONT. Żeby od razu zobaczyć zmiany przypisań lub współrzędnych w LMS, kliknij „Odśwież”. Przycisk zawsze pobiera aktualny zestaw danych. Harmonogram odczytów SNMP ustalasz osobno w CRON.
 
 ## Edycja infrastruktury
 
@@ -73,7 +77,7 @@ W panelu Warstwy opcja „Grupuj punkty przy oddalaniu” jest domyślnie włąc
 - Aby udostępnić użytkownikowi widok GPON, nadaj mu uprawnienie „Geo Mapa – odczyty GPON”. Eksport CSV obejmuje ONT z GPS widoczne w bieżącym kadrze po zastosowaniu filtrów.
 - W trybie samodzielnym mapa ustala pozycję ONT na podstawie komputera wskazanego w pliku `geomap.json`. Użytkownik potrzebuje dostępu do listy i kart komputerów LMS.
 - Przy integracji z Dasanem pozycja ONT pochodzi z komputerów klientów przypisanych w gpondasanonu2customers. Pierwszeństwo mają komputery podłączone do urządzenia ONT. Kilka identycznych par GPS oznacza jedną lokalizację. Różne pozycje w wybranej grupie trafiają do „Bez GPS”. Bez GPS komputera lub bez praw do komputerów używany jest GPS urządzenia ONT lub jego węzła. Źródło lokalizacji widać w szczegółach ONT. Geo Mapa nie zapisuje wyliczonej pozycji ONT w bazie.
-- Odświeżanie co minutę pobiera ostatnie dane z LMS bez wykonywania SNMP. Stopka pokazuje czas ostatniej próby zbiorczej. Karta ONT pokazuje czas pomiaru danej końcówki, również przy nieudanym odczycie OLT.
+- Stopka pokazuje czas ostatniej próby zbiorczej. Karta ONT pokazuje czas pomiaru danej końcówki. Liczniki wieku danych działają także przy wyłączonym automatycznym odświeżaniu.
 
 Jeśli import lub inicjalizacja MapLibre zakończy się błędem, plugin pokaże powód i spróbuje otworzyć mapę 2D przez js/OpenLayers/OpenLayers.js z LMS. Tryb 2D grupuje punkty według siatki, więc skład grup może różnić się od MapLibre. Przy dużych sieciach wyłączenie grupowania może spowolnić mapę.
 
@@ -166,7 +170,7 @@ Wyłączenie pluginu usuwa jego pozycję z menu. Dotychczasowa Mapa działa niez
 ## Działanie
 
 - Mapa wczytuje całą infrastrukturę przy otwarciu oraz po kliknięciu „Odśwież”. Wbudowane grupowanie punktów działa w przeglądarce. Przy dużych instalacjach należy sprawdzić czas pobierania danych i zużycie pamięci.
-- Status pochodzi z ostatniej aktywności w vnodes i ustawienia phpui.lastonline_limit. Odświeżanie co minutę pobiera wyłącznie statusy w aktywnej karcie. Odświeżanie mapy w przeglądarce nie uruchamia pingów ani odczytów SNMP.
+- Status pochodzi z ostatniej aktywności w vnodes i ustawienia phpui.lastonline_limit. Odświeżanie mapy w przeglądarce nie uruchamia pingów ani odczytów SNMP.
 - Pozycja urządzenia pochodzi z węzła, a w razie braku kompletnej pary współrzędnych z urządzenia. Linie wymagają GPS obu końców. Filtry połączeń działają niezależnie od filtrów punktów.
 - Przeglądarka zapamiętuje położenie, skalę i filtry warstw w localStorage (lms.geo.view). Wyszukiwanie obejmuje całą sieć, a wybór wyniku włącza odpowiednie warstwy.
 - MapLibre GL JS 6.22.0 z pakietu npm maplibre-gl, licencja w vendor/package/LICENSE.txt. Wymaga WebGL 2 i możliwości uruchamiania workerów. Biblioteka jest lokalna.

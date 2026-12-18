@@ -123,7 +123,15 @@
     </div>
     <footer><strong id="geo-age" hidden></strong>
         <span id="geo-message" role="status">Ładowanie mapy…</span>
-        <label><input type="checkbox" id="geo-auto" checked> Statusy co 60 s</label>
+        <label>Automatyczne odświeżanie
+            <select id="geo-auto">
+                <option value="0">Wyłączone</option>
+                <option value="30">Co 30 sekund</option>
+                <option value="60" selected>Co 1 minutę</option>
+                <option value="300">Co 5 minut</option>
+                <option value="600">Co 10 minut</option>
+            </select>
+        </label>
     </footer>
     <dialog id="geo-group-dialog" aria-labelledby="geo-group-title">
         <form id="geo-group-form">

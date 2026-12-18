@@ -108,8 +108,17 @@ if (isset($_GET['data'])) {
             http_response_code(403);
             exit;
         }
+        // Check the small metadata row before loading ONTs, positions and computers.
+        $revision = hash('sha256', json_encode(array($mode, $mode ? $store->revision() : '',
+            $hasComputers, $canSetGps, $canGroup, $monitor, $hasReport, $dasan,
+            ($_GET['computers'] ?? '') === '1', LMSGeoMapPlugin::PLUGIN_SOFTWARE_VERSION)));
+        if (($_GET['revision'] ?? '') === $revision) {
+            http_response_code(204);
+            exit;
+        }
         $cache = $mode ? $store->load() : array();
         $result = $geo->gpon($cache, $hasComputers, $standalone);
+        $result['revision'] = $revision;
         $result['dasanLinks'] = $dasan;
     } elseif ($_GET['data'] === 'status') {
         $result = $geo->status();

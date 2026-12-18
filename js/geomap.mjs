@@ -768,8 +768,10 @@ async function refresh(full, target = gpon) {
     ui('pc').disabled = true;
     try {
         const request = '?m=geomap&data=' + (target ? 'gpon' : full ? 'network' : 'status')
-            + (ui('pc').checked ? '&computers=1' : '');
+            + (ui('pc').checked ? '&computers=1' : '')
+            + (target && !full && network?.revision ? '&revision=' + encodeURIComponent(network.revision) : '');
         const response = await fetch(request, {cache:'no-store'});
+        if (target && !full && response.status === 204) return;
         if (target && response.status === 403) {
             location.reload();
             return;
@@ -1192,9 +1194,26 @@ function controls() {
             else if (network) inspect(e);
         });
     }
-    setInterval(() => {
-        if (network && ui('auto').checked && !document.hidden) refresh(false);
-    }, 60000);
+    const auto = ui('auto');
+    let timer;
+    function scheduleRefresh() {
+        clearInterval(timer);
+        const seconds = Number(auto.value);
+        if (seconds) {
+            timer = setInterval(() => {
+                if (network && !document.hidden) refresh(false);
+            }, seconds * 1000);
+        }
+    }
+    try {
+        const interval = localStorage.getItem('lms.geo.refresh');
+        if ([...auto.options].some(option => option.value === interval)) auto.value = interval;
+    } catch {}
+    auto.onchange = () => {
+        scheduleRefresh();
+        try { localStorage.setItem('lms.geo.refresh', auto.value); } catch {}
+    };
+    scheduleRefresh();
 }
 
 async function start() {

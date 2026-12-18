@@ -20,6 +20,12 @@ final class GeoMapReadings
         return $this->db->GetOne('SELECT onu_key FROM geomap_ont_readings WHERE olt_id = 0');
     }
 
+    public function revision()
+    {
+        $payload = $this->db->GetOne('SELECT payload FROM geomap_ont_readings WHERE olt_id = 0');
+        return $payload ? hash('sha256', $payload) : '';
+    }
+
     public function load()
     {
         $cache = array();
@@ -40,6 +46,8 @@ final class GeoMapReadings
     {
         $olts = $cache['olts'] ?? array();
         unset($cache['olts']);
+        // A partial refresh can change a reading without changing the batch timestamp.
+        $cache['revision'] = bin2hex(random_bytes(16));
         $batch = array();
         if ($this->db->BeginTrans() === false) {
             throw new RuntimeException('Błąd transakcji.');
@@ -50,6 +58,9 @@ final class GeoMapReadings
             }
             if ($previous === null) {
                 $this->write(array(0, $mode, (int) ($cache['time'] ?? 0), $this->encode($cache)));
+            } elseif ($this->db->Execute('UPDATE geomap_ont_readings SET payload = ? WHERE olt_id = 0 AND onu_key = ?',
+                array($this->encode($cache), $mode)) != 1) {
+                throw new RuntimeException('Błąd aktualizacji wersji odczytów.');
             }
             foreach ($olts as $id => $entries) {
                 foreach ($entries as $key => $entry) {

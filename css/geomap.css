@@ -9,6 +9,8 @@
 #geo header, #geo footer {display:flex; align-items:center; gap:7px; padding:10px 14px; background:white; flex-wrap:wrap}
 #geo header strong {font-size:19px; margin-right:12px}
 #geo footer {justify-content:space-between; font-size:12px; color:#425772}
+#geo footer label {display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+#geo-auto {padding:4px 6px; border:1px solid #c9d5e0; border-radius:5px; background:white; color:#163751}
 #geo button:not(.maplibregl-ctrl button), #geo-query {
     background:white; border:1px solid #c9d5e0; color:#163751; padding:7px 10px;
     font:inherit; border-radius:6px; cursor:pointer; min-height:32px;
